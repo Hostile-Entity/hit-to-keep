@@ -3,7 +3,10 @@ Corrections from check-clips.html: python3 build_clips.py corrections.txt   (lin
 import array,audioop,csv,hashlib,json,os,pathlib,re,subprocess,sys,tempfile,warnings
 from multiprocessing import Pool
 H=pathlib.Path(__file__).resolve().parent; R=H.parents[1]; S=R/'songs'; O=H.parent/'site'; SR=44100; LEN=30; KBPS=96; RMS=4100
-SETUP=f'{LEN}-{KBPS}-{RMS}-2'
+LOUD,QUIET=-15.45,3   # every song's loudness (LUFS) without its quiet moments, those over 3 dB below its own level: the average of all 410
+NEW=(H/'volume.txt').exists() and (H/'volume.txt').read_text().strip()=='new'   # set by volume.py
+if NEW: KBPS=192; SETUP=f'{LEN}-{KBPS}-ear{LOUD}-{QUIET}'
+else: SETUP=f'{LEN}-{KBPS}-{RMS}-2'
 SAME={'Михаил Боярский и солисты «Коробейников»':['Михаил Боярский'],'Татьяна и Сергей Никитины':['Татьяна Никитина','Сергей Никитин'],'Цветы':['Группа Стаса Намина'],'хор':[],'Из мультфильма «Весёлая карусель» № 3':['«Весёлая карусель»']}
 def who(a):
     if a=='Лейся, песня': return [a]
@@ -18,12 +21,14 @@ def cut(job):
         q('filesrc',f'location={S/mp3}','!','decodebin','!','audioconvert','!','audioresample','!',f'audio/x-raw,format=S16LE,rate={SR},channels=2,layout=interleaved','!','filesink','location='+raw)
         with open(raw,'rb') as f: f.seek(int(start*SR)*4); b=f.read(LEN*SR*4)
         b=b[:len(b)//4*4]; assert len(b)>=20*SR*4,(k,'only',len(b)/SR/4,'s left')
-        a=array.array('h',audioop.mul(b,2,min(RMS/max(1,audioop.rms(b,2)),32000/max(1,audioop.max(b,2)))))
+        if NEW: b=subprocess.run(['node',H/'level.js',str(LOUD),str(QUIET)],input=b,stdout=subprocess.PIPE,check=True).stdout
+        else: b=audioop.mul(b,2,min(RMS/max(1,audioop.rms(b,2)),32000/max(1,audioop.max(b,2))))
+        a=array.array('h',b)
         for n,at in((int(.03*SR),0),(int(.5*SR),1)):   # short fade in, half-second fade out
             for i in range(n):
                 for c in(0,1): j=(2*i+c) if not at else len(a)-1-(2*i+c); a[j]=int(a[j]*i/n)
         open(raw,'wb').write(a.tobytes()); out=O/f'audio/{k}.mp3'
-        q('filesrc','location='+raw,'!','rawaudioparse','format=pcm','pcm-format=s16le',f'sample-rate={SR}','num-channels=2','!','audioconvert','!','lamemp3enc','target=bitrate',f'bitrate={KBPS}','cbr=true','!','xingmux','!','filesink',f'location={out}.part')
+        q('filesrc','location='+raw,'!','rawaudioparse','format=pcm','pcm-format=s16le',f'sample-rate={SR}','num-channels=2','!','audioconvert','!','lamemp3enc','target=bitrate',f'bitrate={KBPS}','cbr=true','!',*(['audio/mpeg,rate=44100','!'] if NEW else []),'xingmux','!','filesink',f'location={out}.part')
         os.replace(f'{out}.part',out)
     return k
 if __name__=='__main__':

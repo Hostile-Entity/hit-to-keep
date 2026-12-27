@@ -3,23 +3,23 @@
 const FIRST = 6;    // seconds each song plays while a year is being shown
 const FULL = 30;    // seconds when a song is played again (length of the files in audio/)
 const FADE_IN = .8, FADE_OUT = 1.2, FADE_STOP = .35;   // seconds: song starts, song ends, player presses pause or skip
-const LEAVE = 1100;  // milliseconds between Save and the next year: another song can still be saved instead
+const MORE = 6;     // seconds the selected song goes on for before the next year
 const SHOW = 1200, FLY = 750, PATIENCE = 8000;   // milliseconds: big year on screen at least, its flight to the corner, longest wait for all ten songs
 const Y0 = 1960, Y1 = 2000, KEY = "song-million-1";
 
 const T = {
-  en: { name: "A Hit to Keep", pick: "Choose a year to start from.", go: y => `Start from ${y}`, cont: "Continue game", begin0: "Start game", years: "Start from a year", mine: "My result", menu: "Main menu", saves: n => n === 1 ? "1 saved" : `${n} saved`, lose: "Start over? The songs you saved so far will be cleared.",
-    saved: y => y > Y1 ? "Saved" : `Saved. Next: ${y}`, fail: "This song did not load. Try again or skip it.",
-    begin: "Play", resume: "Continue", skip: "Skip", save: "Save", isSaved: "Saved", play: "Play", pause: "Pause", vol: "Volume",
-    top: "You saved most from", tops: "You saved equally from", mixed: "Every song you saved is by a different artist", of: (a, b) => `${a} of ${b} songs saved`, yours: n => n === 1 ? "The song you saved" : `The ${n} songs you saved`,
-    playAll: "Play all saved", pic: "Share picture", back: y => `Back to ${y}`, stop: "Stop", nextSong: "Next song", picTop: "My number one", picTops: "My number ones", picMix: "My saved songs", songs: n => n === 1 ? "1 song" : `${n} songs`,
+  en: { name: "A Hit to Keep", pick: "Choose a year to start from.", go: y => `Start from ${y}`, cont: "Continue game", begin0: "Start game", years: "Start from a year", mine: "My result", menu: "Main menu", saves: n => n === 1 ? "1 selected" : `${n} selected`, lose: "Start over? The songs you selected so far will be cleared.",
+    saved: y => y > Y1 ? "Selected" : `Selected. Next: ${y}`, fail: "This song did not load. Try again or skip it.",
+    begin: "Play", resume: "Continue", skip: "Skip", save: "Select", isSaved: "Selected", play: "Play", pause: "Pause", vol: "Volume",
+    top: "You selected most from", tops: "You selected equally from", mixed: "Every song you selected is by a different artist", of: (a, b) => `${a} of ${b} songs selected`, yours: n => n === 1 ? "The song you selected" : `The ${n} songs you selected`,
+    playAll: "Play all selected", pic: "Share picture", back: y => `Back to ${y}`, stop: "Stop", nextSong: "Next song", picTop: "My number one", picTops: "My number ones", picMix: "My selected songs", songs: n => n === 1 ? "1 song" : `${n} songs`,
     picFail: "The picture could not be made in this browser.", other: "Русский",
     locked: { none: "This is a private game. Open it with the full link you were sent.", wrong: "This link did not work. Check that you copied all of it.", net: "The game did not load. Check your connection and try again." }, again: "Try again" },
-  ru: { name: "Хит на память", pick: "С какого года начнём?", go: y => `Начать с ${y}`, cont: "Продолжить игру", begin0: "Начать игру", years: "Начать с года", mine: "Мой результат", menu: "Главное меню", saves: n => `спасено ${n}`, lose: "Начать заново? Уже спасённые песни сбросятся.",
-    saved: y => y > Y1 ? "Спасена" : `Спасена. Дальше ${y}`, fail: "Песня не загрузилась. Попробуйте ещё раз или пропустите.",
-    begin: "Слушать", resume: "Продолжить", skip: "Дальше", save: "Спасти", isSaved: "Спасена", play: "Слушать", pause: "Пауза", vol: "Громкость",
-    top: "Чаще всего вы спасали", tops: "Поровну спасённых песен", mixed: "Все спасённые песни у разных артистов", of: (a, b) => `спасено ${a} из ${b}`, yours: n => n === 1 ? "Спасённая песня" : `Спасённые песни: ${n}`,
-    playAll: "Слушать все", pic: "Картинка для друзей", back: y => `Вернуться в ${y}`, stop: "Стоп", nextSong: "Следующая", picTop: "Мой номер один", picTops: "Мои номера один", picMix: "Мои спасённые песни", songs: n => { const a = n % 10, b = n % 100; return n + (a === 1 && b !== 11 ? " песня" : a > 1 && a < 5 && (b < 12 || b > 14) ? " песни" : " песен"); },
+  ru: { name: "Хит на память", pick: "С какого года начнём?", go: y => `Начать с ${y}`, cont: "Продолжить игру", begin0: "Начать игру", years: "Начать с года", mine: "Мой результат", menu: "Главное меню", saves: n => `выбрано ${n}`, lose: "Начать заново? Уже выбранные песни сбросятся.",
+    saved: y => y > Y1 ? "Выбрана" : `Выбрана. Дальше ${y}`, fail: "Песня не загрузилась. Попробуйте ещё раз или пропустите.",
+    begin: "Слушать", resume: "Продолжить", skip: "Дальше", save: "Выбрать", isSaved: "Выбрана", play: "Слушать", pause: "Пауза", vol: "Громкость",
+    top: "Чаще всего вы выбирали", tops: "Поровну выбранных песен", mixed: "Все выбранные песни у разных артистов", of: (a, b) => `выбрано ${a} из ${b}`, yours: n => n === 1 ? "Выбранная песня" : `Выбранные песни: ${n}`,
+    playAll: "Слушать все", pic: "Картинка для друзей", back: y => `Вернуться в ${y}`, stop: "Стоп", nextSong: "Следующая", picTop: "Мой номер один", picTops: "Мои номера один", picMix: "Мои выбранные песни", songs: n => { const a = n % 10, b = n % 100; return n + (a === 1 && b !== 11 ? " песня" : a > 1 && a < 5 && (b < 12 || b > 14) ? " песни" : " песен"); },
     picFail: "В этом браузере картинку сделать не получилось.", other: "English",
     locked: { none: "Это закрытая игра. Откройте её по полной ссылке, которую вам прислали.", wrong: "Ссылка не подошла. Проверьте, что она скопирована целиком.", net: "Игра не загрузилась. Проверьте интернет и попробуйте ещё раз." }, again: "Попробовать ещё раз" }
 };
@@ -97,6 +97,7 @@ function unload(except) { for (const [y, p] of packs) if (y !== except) { packs.
 const au = new Audio(), ahead = new Audio(); au.preload = ahead.preload = "auto";
 let limit = FULL, onStop = null, sounding = false, failed = false;
 let at = {}, loaded = null, base = 0;   // at: where each song stopped; base: where the loaded one started this time
+let zero = 0;                           // where the progress bar starts
 let turn = 0, pending = false;          // pending: the wanted song is still being loaded and decrypted
 let fade = null, waiting = null;        // a stopping song fades out first, then the waiting one starts
 ahead.volume = .5; const canVolume = ahead.volume === .5; let ctx = null, gain = null;   // iPhones ignore .volume, so fade through Web Audio there
@@ -116,7 +117,8 @@ function level() {
 let now = 0;
 function note() { if (loaded && !fade) { const c = au.currentTime; at[loaded] = c >= FULL - .4 || au.ended ? 0 : +c.toFixed(2); keep(); } }
 // plays from where this song last stopped, or from the beginning
-function play(s, seconds, stopped, fresh) {
+// more: play this many seconds from there, instead of up to a fixed point
+function play(s, seconds, stopped, fresh, more) {
   if (sounding && !waiting) hush();
   limit = seconds; onStop = stopped; failed = false; sounding = true; const my = ++turn;
   const begin = () => {
@@ -126,6 +128,7 @@ function play(s, seconds, stopped, fresh) {
       return song(s).then(() => { if (my === turn) begin(); }, () => { if (my === turn) { pending = sounding = false; failed = true; sync(); } });
     }
     base = fresh ? 0 : at[s.id] || 0; if (base > limit - .4) base = 0;
+    zero = 0; if (more) { zero = base = Math.min(base, FULL - more); limit = base + more; }
     const u = ready || new URL(audio(s), location.href).href; loaded = s.id;
     if (au.src !== u || au.error) au.src = u;
     if (Math.abs(au.currentTime - base) > .05) au.currentTime = base;
@@ -194,14 +197,17 @@ function reveal() {
 function start(i) { G.cur = i; play(G.songs[i], G.done ? FULL : FIRST, () => G.done || G.pos >= 9 ? finishYear() : reveal()); sync(); }
 function finishYear() { if (!G.done) { G.done = true; mem.run.done = true; keep(); } sync(); }
 function skip() { if (G.going) return; if (G.pos >= 9) { hush(); finishYear(); } else reveal(); }
-function toggle(i) { if (G.cur === i && sounding) { hush(); sync(); } else start(i); }
+function toggle(i) { if (G.going) return; if (G.cur === i && sounding) { hush(); sync(); } else start(i); }
 function save(i) {
-  if (!G.done) return;   // saving opens once all ten have played
-  const P = mem.run.picks, y = mem.run.year, n = G.songs[i].n;
-  if (G.going && P[y] === n) return;
-  P[y] = n; keep(); hush(); live.textContent = t().saved(y + 1);
-  if (y < Y1) load(y + 1);
-  clearTimeout(G.going); const g = G; g.going = setTimeout(() => { if (G === g && view === "year") nextYear(); }, LEAVE); sync();
+  if (!G.done || G.going) return;   // selecting opens once all ten have played, and closes with the choice
+  const g = G, s = g.songs[i], y = mem.run.year, c = au.currentTime;
+  mem.run.picks[y] = s.n; keep(); live.textContent = t().saved(y + 1); if (y < Y1) load(y + 1);
+  const next = () => { clearInterval(g.going); if (G === g && !g.left) { g.left = true; nextYear(); } };
+  if (sounding && !pending && !waiting && loaded === s.id && c <= FULL - MORE) { zero = c; limit = c + MORE; onStop = next; }   // already playing: it just goes on
+  else play(s, FULL, next, false, MORE);
+  g.cur = i; if (phone()) g.sel = i;
+  const late = performance.now() + PATIENCE + MORE * 1000; let quiet = 0;   // no sound (not loaded, a phone call): do not get stuck here
+  g.going = setInterval(() => { quiet = sounding || fade ? 0 : quiet + 1; if (quiet > 6 || performance.now() > late) next(); }, 250); sync();
 }
 function nextYear() {
   const R = mem.run; if (R.year >= Y1) return showEnd();
@@ -215,18 +221,18 @@ function mainButton() {
 }
 // long names wrap, and get smaller only when they would not fit under the cover
 function fit() { document.querySelectorAll(".year .info").forEach(e => { for (let f = 1; f > .55; f -= .05) { e.style.setProperty("--f", f); if (e.scrollHeight <= e.clientHeight && e.scrollWidth <= e.clientWidth) break; } }); }
-function goto(v) { hush(); unload(); G = list = null; view = v; draw(); scrollTo(0, 0); }
+function goto(v) { hush(); unload(); if (G) clearInterval(G.going); G = list = null; view = v; draw(); scrollTo(0, 0); }
 function leave() { goto("menu"); }
 function drawYear() {
   const x = t(), y = mem.run.year, ph = phone();
   const msg = el("div", { className: "msg", role: "alert" }), fin = btn("close", "", leave, { "aria-label": x.menu, title: x.menu, innerHTML: CROSS }), main = btn("b skip", "", () => mainButton()[1]());
   const box = el("main", { className: "year" }), title = el("div", { className: "t" }, el("h1", { textContent: y }));
   const info = s => el("div", { className: "info" }, el("b", { title: s.title, textContent: s.title }), el("span", { textContent: s.artist, title: s.artist }));
-  const pair = f => { const sv = btn("sv", "", () => save(f())), pl = btn("pl", "", () => toggle(f())); return { sv, pl, acts: el("div", { className: "acts" }, sv, pl) }; };
+  const pair = f => { const sv = btn("sv", "", () => save(f())), pl = btn("pl", "", () => toggle(f())); return { sv, pl, acts: el("div", { className: "acts" }, sv) }; };
   const cards = G.songs.map((s, i) => {
     const pr = el("span", { className: "pr" }), cov = el(ph ? "button" : "div", { className: "cov" }, el("span", { className: "n", textContent: s.n }), img("covers", s, { draggable: false }), pr);
-    if (ph) { cov.type = "button"; cov.setAttribute("aria-label", s.title); cov.onclick = () => { if (i <= G.pos) { G.sel = i; G.moved = 0; sync(); } }; return { c: el("div", { className: "card" }, cov), pr, cov }; }
-    const p = pair(() => i); return { c: el("div", { className: "card" }, cov, info(s), p.acts), pr, cov, ...p };
+    if (ph) { cov.type = "button"; cov.setAttribute("aria-label", s.title); cov.onclick = () => { if (i <= G.pos && !G.going) { G.sel = i; G.moved = 0; sync(); } }; return { c: el("div", { className: "card" }, cov), pr, cov }; }
+    const p = pair(() => i); cov.append(p.pl); return { c: el("div", { className: "card" }, cov, info(s), p.acts), pr, cov, ...p };
   });
   const board = el("div", { className: "board" }, ...cards.map(c => c.c));
   let hero = null, H = null, shown = -2;
@@ -239,25 +245,25 @@ function drawYear() {
   }
   const paint = (p, i) => {
     const s = G.songs[i], on = G.cur === i && sounding, mine = mem.run.picks[y] === s.n;
-    p.sv.textContent = mine ? "✓ " + x.isSaved : x.save; p.sv.disabled = !G.done; p.sv.setAttribute("aria-pressed", mine); p.sv.setAttribute("aria-label", `${mine ? x.isSaved : x.save}: ${s.title}`);
+    p.sv.textContent = mine ? x.isSaved : x.save; p.sv.disabled = !G.done || !!G.going && !mine; p.sv.setAttribute("aria-pressed", mine); p.sv.setAttribute("aria-label", `${mine ? x.isSaved : x.save}: ${s.title}`);
     p.pl.innerHTML = on ? PAUSE : PLAY; p.pl.setAttribute("aria-label", `${on ? x.pause : x.play}: ${s.title}`); p.pl.disabled = !!G.going || !G.done && G.cur !== i;
   };
   sync = () => {
     const mine = mem.run.picks[y], [label] = mainButton();
-    board.classList.toggle("chosen", !!mine);
+    board.classList.toggle("chosen", !!mine); board.classList.toggle("going", !!G.going);
     cards.forEach((c, i) => {
       const open = i <= G.pos; c.c.classList.toggle("open", open); c.c.classList.toggle("now", G.cur === i && sounding); c.c.classList.toggle("saved", mine === G.songs[i].n);
-      if (ph) { c.c.classList.toggle("sel", open && i === G.sel); c.cov.disabled = !open; } else { paint(c, i); if (!open) c.pl.disabled = true; }
+      if (ph) { c.c.classList.toggle("sel", open && i === G.sel); c.cov.disabled = !open || !!G.going && mine !== G.songs[i].n; } else { paint(c, i); if (!open) c.pl.disabled = true; }
     });
     if (ph) {
       const i = G.pos < 0 ? -1 : G.sel, s = G.songs[i];
-      if (i !== shown) { shown = i; H.big.replaceChildren(...(s ? [img("covers", s), H.pr = el("span", { className: "pr" })] : [])); H.info.replaceWith(H.info = s ? info(s) : el("div", { className: "info" })); fit(); }
-      hero.classList.toggle("empty", !s); hero.classList.toggle("chosen", !!mine); hero.classList.toggle("saved", !!s && mine === s.n); if (s) paint(H, i);
+      if (i !== shown) { shown = i; H.big.replaceChildren(...(s ? [img("covers", s), H.pr = el("span", { className: "pr" }), H.pl] : [])); H.info.replaceWith(H.info = s ? info(s) : el("div", { className: "info" })); fit(); }
+      hero.classList.toggle("empty", !s); hero.classList.toggle("chosen", !!mine); hero.classList.toggle("going", !!G.going); hero.classList.toggle("saved", !!s && mine === s.n); if (s) paint(H, i);
     }
     msg.textContent = failed ? x.fail : ""; msg.hidden = !failed;
     if (label && main.dataset.l !== label) { main.dataset.l = label; main.innerHTML = label + (label === x.skip ? NEXT : PLAY); } main.hidden = !label;
   };
-  bars = () => { const p = G.cur === null ? 0 : Math.min(100, 100 * playhead() / limit), idle = !sounding && au.currentTime >= limit - .4;
+  bars = () => { const p = G.cur === null ? 0 : Math.min(100, Math.max(0, 100 * (playhead() - zero) / (limit - zero))), idle = !sounding && au.currentTime >= limit - .4;
     cards.forEach((c, i) => c.pr.style.width = (i === G.cur && !idle ? p : 0) + "%"); if (ph && H.pr) H.pr.style.width = (G.sel === G.cur && !idle ? p : 0) + "%"; };
   app.append(box); sync(); fit();
 }
@@ -272,7 +278,7 @@ function result() {
 }
 const span = (a, b) => a === b ? String(a) : `${a}–${b}`;
 let list = null;   // {i, songs} while saved songs play on the result screen
-function showEnd() { hush(); at = {}; G = null; list = null; unload(); view = "end"; draw(); scrollTo(0, 0); }
+function showEnd() { if (G) clearInterval(G.going); hush(); at = {}; G = null; list = null; unload(); view = "end"; draw(); scrollTo(0, 0); }
 function playAt(i, all, fresh) {
   const { got } = result(); if (i >= got.length) { hush(); list = null; return sync(); }
   list = { i, songs: got, all }; play(got[i], FULL, () => list.all ? playAt(list.i + 1, true, true) : (list = null, sync()), fresh); if (all && got[i + 1]) { if (LOCKED) song(got[i + 1]).catch(() => {}); else ahead.src = audio(got[i + 1]); } sync();
@@ -294,7 +300,7 @@ function drawEnd() {
     const s = list && list.songs[list.i]; bar.hidden = !s; d.classList.toggle("spin", sounding); sq.forEach(([e, q]) => e.classList.toggle("play", q === s));
     if (s) { name.textContent = s.title; who.textContent = failed ? x.fail : `${s.artist}, ${s.y}`; pl.innerHTML = sounding ? PAUSE : PLAY; pl.setAttribute("aria-label", sounding ? x.pause : x.play); nx.hidden = !list.all || list.i + 1 >= list.songs.length; }
   };
-  bars = () => { pr.style.width = Math.min(100, 100 * playhead() / limit) + "%"; };
+  bars = () => { pr.style.width = Math.min(100, Math.max(0, 100 * (playhead() - zero) / (limit - zero))) + "%"; };
   app.append(box); sync();
 }
 async function picture(button) {
