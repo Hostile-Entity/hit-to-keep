@@ -1,0 +1,28 @@
+# Song clips and covers are kept on the computer only, not in this repo.
+# They are made by tools/build_clips.py and tools/build_covers.py.
+/site/audio/
+/site/covers/
+/site/thumbs/
+
+# Song lists, and the encrypted copy made by tools/publish.py (it goes to the gh-pages branch only)
+/site/songs.js
+/tools/check-clips.html
+/tools/clips-built.json
+/tools/mp3.json
+/web/
+private-link.txt
+
+# Early proposal page
+/proposal.html
+/proposal-src/
+
+# Any other media
+*.mp3
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.wav
+
+__pycache__/
+*.pyc

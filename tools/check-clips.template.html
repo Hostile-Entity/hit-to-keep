@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Check the clip starts</title>
+<style>
+:root{color-scheme:dark;--bg:#151312;--card:#201c19;--edge:#3b332d;--ink:#f3ebe1;--dim:#b3a598;--hot:#f0764f;--on:#1a0d08}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI","Noto Sans",Ubuntu,Roboto,system-ui,sans-serif;padding:0 20px 90px}
+main{max-width:940px;margin:0 auto}h1{font-size:1.7rem;margin:26px 0 8px}p{margin:0 0 10px;max-width:75ch}.dim{color:var(--dim)}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--edge);background:none;border-radius:4px;padding:6px 12px}button:hover{border-color:var(--hot)}button.hot,button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--on);font-weight:650}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}kbd{border:1px solid var(--edge);border-radius:3px;padding:0 5px;font:inherit;font-size:.86rem}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;align-items:center}select{font:inherit;background:var(--card);color:inherit;border:1px solid var(--edge);border-radius:4px;padding:6px}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:8px 10px;border-top:1px solid var(--edge)}
+.row img{width:52px;height:52px;object-fit:contain;background:var(--card)}.row b,.row small{display:block}.row small{color:var(--dim)}.row .st{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row.cur{background:var(--card);border-radius:6px;border-color:transparent}.row.ok .st::after{content:" ✓";color:var(--hot);font-weight:700}.moved .st{color:var(--hot)}
+.tools{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:6px 0 4px}.tools input{flex:1 1 100%;accent-color:var(--hot);margin:4px 0}
+.bar{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--edge);padding:10px 20px}.bar div{max-width:940px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#st{flex:1;min-width:180px;color:var(--dim)}
+</style></head><body><main>
+<h1>Check the clip starts</h1>
+<p>Each song should start at its most famous moment. Click a song to hear its first 6 seconds. If it is wrong, click another guess, nudge it, or drag the slider through the whole song.</p>
+<p class="dim">Keys: <kbd>Space</kbd> play again, <kbd>←</kbd> <kbd>→</kbd> move by half a second, <kbd>Enter</kbd> good, next song. Your progress is saved in this browser. When you finish, press Copy corrections and paste them into the chat.</p>
+<div class="filters" id="fl"></div><div id="list"></div></main>
+<div class="bar"><div><span id="st" role="status"></span><button id="save">Save as file</button><button class="hot" id="copy">Copy corrections</button></div></div>
+<script>
+const D=/*DATA*/null,KEY="song-million-check-1";let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const $=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=document.createElement(t);for(const k in p)k.includes("-")?e.setAttribute(k,p[k]):e[k]=p[k];e.append(...c.filter(x=>x!=null));return e};
+const at=d=>S[d.k]?.s??d.s,ok=d=>!!S[d.k]?.ok,moved=d=>Math.abs(at(d)-d.s)>.04,mmss=v=>`${Math.floor(v/60)}:${(v%60).toFixed(1).padStart(4,"0")}`;
+const au=new Audio();let cur=null,mode="audio",long=false,stop=0;
+const F={audio:["Least certain",d=>d.h==="audio"||d.h==="rough"],all:["All",()=>true],open:["Not checked yet",d=>!ok(d)],moved:["Moved by you",moved]};let shown=[];
+function put(d,v){S[d.k]={...S[d.k],...v};try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+function play(d,sec=6){const u=new URL(d.m,location.href).href,s=at(d);const go=()=>{au.currentTime=s;stop=s+sec;au.play().catch(e=>{if(e.name!=="AbortError")$("st").textContent="This MP3 did not play."})};if(au.src!==u){au.src=u;au.addEventListener("loadedmetadata",go,{once:true})}else go()}
+au.ontimeupdate=()=>{if(au.currentTime>=stop)au.pause()};au.onerror=()=>$("st").textContent="The MP3 was not found. Keep this page in game/tools next to the songs folder.";
+function open(d,p=true){au.pause();cur=d;list();if(p)play(d);document.querySelector(".cur")?.scrollIntoView({block:"center"})}
+function set(v){put(cur,{s:Math.max(0,+v.toFixed(2))});row();play(cur)}
+function good(){put(cur,{ok:true});const i=shown.indexOf(cur),n=shown.slice(i+1).find(d=>!ok(d));n?open(n):(au.pause(),list())}
+function make(d){const on=d===cur,r=el("div",{className:`row${on?" cur":""}${ok(d)?" ok":""}${moved(d)?" moved":""}`},el("img",{src:`../site/thumbs/${d.k}.webp`,alt:"",loading:"lazy"}),el("div",{},el("b",{textContent:d.t}),el("small",{textContent:`${d.k.slice(0,4)}, no. ${+d.k.slice(5)}, ${d.a}`})),el("div",{className:"st"},mmss(at(d)),el("small",{textContent:moved(d)?"moved by you":d.h==="you"?"your choice":d.h==="lyrics"?"from lyric timing":d.h==="rough"?"rough lyric timing":"guess from the sound"})));
+ if(!on){r.style.cursor="pointer";r.onclick=()=>open(d);r.tabIndex=0;r.setAttribute("role","button");r.onkeydown=e=>{if(e.key==="Enter"){e.stopPropagation();e.preventDefault();open(d)}};return r}
+ const t=el("div",{className:"tools"}),b=(x,f,c="")=>t.append(el("button",{textContent:x,onclick:f,className:c}));
+ b("Play 6 s",()=>play(d));b("Play 30 s",()=>play(d,30));for(const [x,v] of [["−5 s",-5],["−1 s",-1],["−0.5",-.5],["+0.5",.5],["+1 s",1],["+5 s",5]])b(x,()=>set(at(d)+v));b("Good, next",good,"hot");
+ const g=[d.s,...d.g].filter((v,i,a)=>a.findIndex(w=>Math.abs(w-v)<1.5)===i).sort((a,b)=>a-b);t.append(el("span",{className:"dim",textContent:"Guesses:"}));for(const v of g)t.append(el("button",{textContent:mmss(v),"aria-pressed":Math.abs(v-at(d))<.05,onclick:()=>set(v)}));
+ const sl=el("input",{type:"range",min:0,max:Math.max(...g,d.s)+60,step:.1,value:at(d),"aria-label":"Start of the clip"});const len=()=>{if(au.src.endsWith(d.m.split("/").pop())&&au.duration){sl.max=Math.max(0,au.duration-20);sl.value=at(d)}};len();au.addEventListener("loadedmetadata",len,{once:true});sl.onchange=()=>set(+sl.value);t.append(sl);r.append(t);return r}
+function row(){const o=document.querySelector(".cur");if(o)o.replaceWith(make(cur));stat()}
+function list(){shown=D.filter(d=>F[mode][1](d)||d===cur);const f=document.createDocumentFragment();let y="";for(const d of shown){f.append(make(d))}$("list").replaceChildren(f);
+ $("fl").replaceChildren(...Object.entries(F).map(([k,[n,fn]])=>el("button",{textContent:`${n} (${D.filter(fn).length})`,"aria-pressed":k===mode,onclick:()=>{mode=k;cur=null;au.pause();list()}})),el("select",{"aria-label":"Go to year",onchange:e=>{mode="all";open(D.find(d=>d.k.startsWith(e.target.value)),false)}},el("option",{textContent:"Go to year"}),...[...new Set(D.map(d=>d.k.slice(0,4)))].map(y=>el("option",{textContent:y}))));stat()}
+const text=()=>D.filter(moved).map(d=>`${d.k} ${at(d).toFixed(2)}  ${d.t}`).join("\n");
+function stat(){$("st").textContent=`${D.filter(ok).length} of ${D.length} checked, ${D.filter(moved).length} moved`}
+$("copy").onclick=async()=>{const x="Clip corrections\n"+(text()||"none");try{await navigator.clipboard.writeText(x);$("st").textContent="Copied. Paste it into the chat."}catch{const a=el("textarea",{value:x});document.body.append(a);a.select();const y=document.execCommand("copy");a.remove();$("st").textContent=y?"Copied. Paste it into the chat.":"Copying was blocked. Use Save as file."}};
+$("save").onclick=()=>{const u=URL.createObjectURL(new Blob([text()+"\n"],{type:"text/plain"}));el("a",{href:u,download:"corrections.txt"}).click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+addEventListener("keydown",e=>{if(!cur||e.ctrlKey||e.metaKey||/^(INPUT|SELECT)$/.test(e.target.tagName))return;if(e.key===" "){e.preventDefault();play(cur)}else if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();set(at(cur)+(e.key==="ArrowLeft"?-.5:.5))}else if(e.key==="Enter"){e.preventDefault();good()}});
+list();
+</script></body></html>
