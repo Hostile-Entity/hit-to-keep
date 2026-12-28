@@ -2,7 +2,7 @@
 /* ---------- settings ---------- */
 const FIRST = 6;    // seconds each song plays while a year is being shown
 const FULL = 30;    // seconds when a song is played again (length of the files in audio/)
-const FADE_IN = .8, FADE_OUT = 1.2, FADE_STOP = .35;   // seconds: song starts, song ends, player presses pause or skip
+const FADE_OUT = 1.2, FADE_STOP = .04;   // seconds: the end of a fragment; pause or skip (too short to hear, only prevents a click). A song starts at full volume
 const MORE = 6;     // seconds the selected song goes on for before the next year
 const SHOW = 1200, FLY = 750, PATIENCE = 8000;   // milliseconds: big year on screen at least, its flight to the corner, longest wait for all ten songs
 const Y0 = 1960, Y1 = 2000, KEY = "song-million-1";
@@ -31,8 +31,8 @@ const fill = rows => SONGS = rows.map(s => ({ y: s[0], n: s[1], title: s[2], art
 const ofYear = y => SONGS.filter(s => s.y === y).sort((a, b) => a.n - b.n);
 const audio = s => `audio/${s.id}.mp3?v=${s.v}`;
 
-let mem = { lang: /^(ru|uk|be|kk)/i.test(navigator.language || "") ? "ru" : "en", vol: 1, run: null };
-try { const m = JSON.parse(localStorage.getItem(KEY)); if (m && T[m.lang]) mem = { ...mem, ...m }; } catch {}
+let mem = { lang: "ru", vol: 1, run: null };
+try { const m = JSON.parse(localStorage.getItem(KEY)); if (m && T[m.lang]) mem = { ...mem, ...m, lang: m.asked ? m.lang : "ru" }; } catch {}   // asked: the player pressed the language button; older saves only hold the browser's language
 const r = mem.run;   // ignore a damaged save instead of failing on it
 if (r && !(r.from >= Y0 && r.year >= r.from && r.year <= Y1 && r.picks && typeof r.picks === "object")) mem.run = null;
 const settle = R => { if (R.picks[R.year] && R.year < Y1) { R.year++; R.pos = -1; R.done = false; R.at = {}; } };   // left right after a save: the next year is due
@@ -49,7 +49,7 @@ const NEXT = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 2v12l9-6
 const CROSS = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>';
 const phone = () => innerWidth <= 760;
 const disc = y => el("div", { className: "", innerHTML: `<svg class="disc" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#050505" stroke="#39302a"/><g class="rot"><g fill="none" stroke="#2b2724" stroke-width=".8"><circle cx="50" cy="50" r="45"/><circle cx="50" cy="50" r="41"/><circle cx="50" cy="50" r="37"/><circle cx="50" cy="50" r="33"/></g><path d="M50 5a45 45 0 0 1 32 13L68 32a25 25 0 0 0-18-7z" fill="#fff" opacity=".08"/><path d="M50 95a45 45 0 0 1-32-13l14-14a25 25 0 0 0 18 7z" fill="#fff" opacity=".05"/><circle cx="50" cy="50" r="24" fill="#f0764f"/><circle cx="50" cy="50" r="2" fill="#100e0d"/><text x="50" y="43.5" font-size="13">${y}</text><path d="M38 60h24M42 64.5h16" stroke="#1a0d08" stroke-width="1.3" opacity=".65"/></g></svg>` }).firstChild;
-const langBtn = () => btn("lang", t().other, () => { mem.lang = mem.lang === "ru" ? "en" : "ru"; keep(); draw(); }, { lang: mem.lang === "ru" ? "en" : "ru" });
+const langBtn = () => btn("lang", t().other, () => { mem.lang = mem.lang === "ru" ? "en" : "ru"; mem.asked = true; keep(); draw(); }, { lang: mem.lang === "ru" ? "en" : "ru" });
 
 /* ---------- the published copy is encrypted (tools/publish.py) and opens only with the key from the private link ---------- */
 const LOCKED = !window.SONGS, KEYBOX = KEY + "-key"; let lock = null, why = "none";
@@ -112,7 +112,7 @@ function prime() { if (sounding || !au.paused) return; unlock(); loaded = null; 
 const curve = k => Math.sin(Math.max(0, Math.min(1, k)) * Math.PI / 2);
 function level() {
   if (fade) return volume(mem.vol * fade.from * curve(1 - (performance.now() - fade.t) / 1000 / FADE_STOP));
-  const c = au.currentTime; now = Math.min(curve((c - base) / FADE_IN), curve((limit - c) / FADE_OUT)); volume(mem.vol * now);
+  const c = au.currentTime; now = curve((limit - c) / FADE_OUT); volume(mem.vol * now);
 }
 let now = 0;
 function note() { if (loaded && !fade) { const c = au.currentTime; at[loaded] = c >= FULL - .4 || au.ended ? 0 : +c.toFixed(2); keep(); } }
@@ -132,7 +132,7 @@ function play(s, seconds, stopped, fresh, more) {
     const u = ready || new URL(audio(s), location.href).href; loaded = s.id;
     if (au.src !== u || au.error) au.src = u;
     if (Math.abs(au.currentTime - base) > .05) au.currentTime = base;
-    volume(0);
+    now = 1; volume(mem.vol);
     // skipping rejects the skipped song's play(); only a real refusal means we are paused
     au.play().catch(e => { if (e.name === "AbortError") return; sounding = false; failed = e.name !== "NotAllowedError"; sync(); });
   };
@@ -202,7 +202,7 @@ function save(i) {
   if (!G.done || G.going) return;   // selecting opens once all ten have played, and closes with the choice
   const g = G, s = g.songs[i], y = mem.run.year, c = au.currentTime;
   mem.run.picks[y] = s.n; keep(); live.textContent = t().saved(y + 1); if (y < Y1) load(y + 1);
-  const next = () => { clearInterval(g.going); if (G === g && !g.left) { g.left = true; nextYear(); } };
+  const next = () => { clearInterval(g.going); if (G === g && !g.left) { g.left = true; nextYear(); } }; g.next = next;
   if (sounding && !pending && !waiting && loaded === s.id && c <= FULL - MORE) { zero = c; limit = c + MORE; onStop = next; }   // already playing: it just goes on
   else play(s, FULL, next, false, MORE);
   g.cur = i; if (phone()) g.sel = i;
@@ -215,7 +215,8 @@ function nextYear() {
 }
 function mainButton() {
   if (G.pos < 0) return [t().begin, reveal];
-  if (G.done || G.going) return ["", () => {}];   // the year ends with a save, not with this button
+  if (G.going) return [t().skip, G.next];        // a song is selected: do not wait for its last seconds
+  if (G.done) return ["", () => {}];             // the year ends with a save, not with this button
   if (G.cur === null) return [t().resume, () => start(G.pos)];
   return [t().skip, skip];
 }
@@ -228,16 +229,16 @@ function drawYear() {
   const msg = el("div", { className: "msg", role: "alert" }), fin = btn("close", "", leave, { "aria-label": x.menu, title: x.menu, innerHTML: CROSS }), main = btn("b skip", "", () => mainButton()[1]());
   const box = el("main", { className: "year" }), title = el("div", { className: "t" }, el("h1", { textContent: y }));
   const info = s => el("div", { className: "info" }, el("b", { title: s.title, textContent: s.title }), el("span", { textContent: s.artist, title: s.artist }));
-  const pair = f => { const sv = btn("sv", "", () => save(f())), pl = btn("pl", "", () => toggle(f())); return { sv, pl, acts: el("div", { className: "acts" }, sv) }; };
+  const pair = f => { const sv = btn("sv", "", () => save(f())), pl = el("span", { className: "pl", "aria-hidden": "true" }); return { sv, pl, acts: el("div", { className: "acts" }, sv) }; };
   const cards = G.songs.map((s, i) => {
-    const pr = el("span", { className: "pr" }), cov = el(ph ? "button" : "div", { className: "cov" }, el("span", { className: "n", textContent: s.n }), img("covers", s, { draggable: false }), pr);
-    if (ph) { cov.type = "button"; cov.setAttribute("aria-label", s.title); cov.onclick = () => { if (i <= G.pos && !G.going) { G.sel = i; G.moved = 0; sync(); } }; return { c: el("div", { className: "card" }, cov), pr, cov }; }
-    const p = pair(() => i); cov.append(p.pl); return { c: el("div", { className: "card" }, cov, info(s), p.acts), pr, cov, ...p };
+    const pr = el("span", { className: "pr" }), cov = el("button", { type: "button", className: "cov" }, el("span", { className: "n", textContent: s.n }), img("covers", s, { draggable: false }), pr);
+    if (ph) { cov.setAttribute("aria-label", s.title); cov.onclick = () => { if (i <= G.pos && !G.going) { G.sel = i; G.moved = 0; sync(); } }; return { c: el("div", { className: "card" }, cov), pr, cov }; }
+    const p = pair(() => i); cov.append(p.pl); cov.onclick = () => toggle(i); return { c: el("div", { className: "card" }, cov, info(s), p.acts), pr, cov, hit: cov, ...p };
   });
   const board = el("div", { className: "board" }, ...cards.map(c => c.c));
   let hero = null, H = null, shown = -2;
   if (ph) {
-    H = pair(() => G.sel); H.big = el("div", { className: "big" }); H.info = el("div"); hero = el("div", { className: "hero" }, H.big, H.info, H.acts);
+    H = pair(() => G.sel); H.big = H.hit = el("button", { type: "button", className: "big", onclick: () => toggle(G.sel) }); H.info = el("div"); hero = el("div", { className: "hero" }, H.big, H.info, H.acts);
     box.append(el("header", { className: "head" }, title, el("div", { className: "acts2" }, langBtn(), fin)), hero, board, el("div", { className: "foot" }, main), msg);
   } else {
     const vol = el("input", { type: "range", className: "vol", min: 0, max: 1, step: .05, value: mem.vol, "aria-label": x.vol, title: x.vol, oninput: () => { mem.vol = +vol.value; level(); keep(); } });
@@ -246,19 +247,19 @@ function drawYear() {
   const paint = (p, i) => {
     const s = G.songs[i], on = G.cur === i && sounding, mine = mem.run.picks[y] === s.n;
     p.sv.textContent = mine ? x.isSaved : x.save; p.sv.disabled = !G.done || !!G.going && !mine; p.sv.setAttribute("aria-pressed", mine); p.sv.setAttribute("aria-label", `${mine ? x.isSaved : x.save}: ${s.title}`);
-    p.pl.innerHTML = on ? PAUSE : PLAY; p.pl.setAttribute("aria-label", `${on ? x.pause : x.play}: ${s.title}`); p.pl.disabled = !!G.going || !G.done && G.cur !== i;
+    p.pl.innerHTML = on ? PAUSE : PLAY; p.hit.setAttribute("aria-label", `${on ? x.pause : x.play}: ${s.title}`); p.hit.disabled = !!G.going || !G.done && G.cur !== i;
   };
   sync = () => {
     const mine = mem.run.picks[y], [label] = mainButton();
     board.classList.toggle("chosen", !!mine); board.classList.toggle("going", !!G.going);
     cards.forEach((c, i) => {
       const open = i <= G.pos; c.c.classList.toggle("open", open); c.c.classList.toggle("now", G.cur === i && sounding); c.c.classList.toggle("saved", mine === G.songs[i].n);
-      if (ph) { c.c.classList.toggle("sel", open && i === G.sel); c.cov.disabled = !open || !!G.going && mine !== G.songs[i].n; } else { paint(c, i); if (!open) c.pl.disabled = true; }
+      if (ph) { c.c.classList.toggle("sel", open && i === G.sel); c.cov.disabled = !open || !!G.going && mine !== G.songs[i].n; } else { paint(c, i); if (!open) c.hit.disabled = true; }
     });
     if (ph) {
       const i = G.pos < 0 ? -1 : G.sel, s = G.songs[i];
       if (i !== shown) { shown = i; H.big.replaceChildren(...(s ? [img("covers", s), H.pr = el("span", { className: "pr" }), H.pl] : [])); H.info.replaceWith(H.info = s ? info(s) : el("div", { className: "info" })); fit(); }
-      hero.classList.toggle("empty", !s); hero.classList.toggle("chosen", !!mine); hero.classList.toggle("going", !!G.going); hero.classList.toggle("saved", !!s && mine === s.n); if (s) paint(H, i);
+      hero.classList.toggle("empty", !s); hero.classList.toggle("now", !!s && G.cur === i && sounding); H.big.disabled = !s; hero.classList.toggle("chosen", !!mine); hero.classList.toggle("going", !!G.going); hero.classList.toggle("saved", !!s && mine === s.n); if (s) paint(H, i);
     }
     msg.textContent = failed ? x.fail : ""; msg.hidden = !failed;
     if (label && main.dataset.l !== label) { main.dataset.l = label; main.innerHTML = label + (label === x.skip ? NEXT : PLAY); } main.hidden = !label;

@@ -1,5 +1,5 @@
 :root{color-scheme:dark;--bg:#100e0d;--card:#1d1916;--edge:#39302a;--ink:#f5ebdf;--dim:#b3a598;--hot:#f0764f;--hoton:#1a0d08;--r:3px;
-  --gap:16px;--w:min(calc((100vw - 48px - 4*var(--gap))/5),340px);--c:max(132px,min(var(--w),calc((100dvh - 456px)/2)));--col:max(var(--c),min(var(--w),calc(1.5*var(--c))))}
+  --gap:16px;--w:min(calc((100vw - 48px - 4*var(--gap))/5),340px);--c:max(132px,min(var(--w),calc((100dvh - 468px)/2)));--col:max(var(--c),min(var(--w),calc(1.5*var(--c))))}
 *{box-sizing:border-box}
 html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI","Noto Sans",Roboto,Ubuntu,"Helvetica Neue",system-ui,sans-serif;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
@@ -53,19 +53,22 @@ h1,h2{margin:0;letter-spacing:-.02em;line-height:1.04;text-wrap:balance}
 .cov{position:relative;display:block;width:100%;max-width:var(--c);margin:0 auto;aspect-ratio:1;padding:0;border-radius:var(--r);overflow:hidden;background:var(--card);border:1px solid var(--edge);cursor:default}
 .cov .n{position:absolute;inset:0;display:grid;place-items:center;font-size:2.2rem;font-weight:700;color:var(--edge)}
 .cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scale(.94);transition:opacity .35s,transform .35s}
-.open .cov .n{visibility:hidden}.open .cov img{opacity:1;transform:none}.now .cov{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot)}
+.open .cov .n{visibility:hidden}.open .cov img{opacity:1;transform:none}
+.now .cov,.hero.now .big{border-color:var(--hot);box-shadow:0 0 0 8px var(--hot)}   /* playing; the same under the mouse */
+@media(hover:hover){#app:not(.ph) .cov:hover:not(:disabled),.hero .big:hover:not(:disabled){border-color:var(--hot);box-shadow:0 0 0 8px var(--hot)}}
+.cov:not(:disabled),.big:not(:disabled){cursor:pointer}#app:not(.ph) .cov:disabled,.big:disabled{opacity:1}
 .pr{position:absolute;left:0;bottom:0;height:6px;width:0;background:var(--hot)}
-.saved .cov::after{content:"";pointer-events:none;position:absolute;inset:0;box-shadow:inset 0 0 0 5px var(--hot)}
+.saved .cov::after{content:"";pointer-events:none;position:absolute;inset:0;box-shadow:inset 0 0 0 5px var(--hot)}#app:not(.ph) .now.saved .cov::after{display:none}
 .chosen .open:not(.saved):not(.now) .cov img{opacity:.6}
-.info{padding-top:6px;height:93px;overflow:hidden;visibility:hidden;text-align:center}.open .info{visibility:visible}
+.info{padding-top:12px;height:99px;overflow:hidden;visibility:hidden;text-align:center}.open .info{visibility:visible}
 .info b{display:block;font-size:calc(1.425rem*var(--f,1));line-height:1.2;font-weight:650;text-wrap:balance}   /* --f: set by fit() for the few names too long for full size */
 .info span{display:block;color:var(--dim);font-size:calc(1.275rem*var(--f,1));line-height:1.22;margin-top:2px;text-wrap:balance}
 .acts{display:flex;justify-content:center;visibility:hidden}.open .acts{visibility:visible}
 .sv{flex:none;width:calc((100% - 45px)/2);min-width:max-content;border:1px solid var(--hot);background:var(--hot);color:var(--hoton);border-radius:var(--r);padding:7px 6px;font-weight:700;font-size:1.05rem}
 .sv:hover:not(:disabled){background:#ff8d68}.sv:disabled{border-color:var(--edge);background:var(--card);color:var(--ink)}
 .chosen .sv:not([aria-pressed=true]),.hero.chosen .sv:not([aria-pressed=true]){background:none;color:var(--hot)}.sv[aria-pressed=true]{background:var(--ink)!important;border-color:var(--ink);color:var(--hoton)}
-.cov .pl,.big .pl{position:absolute;right:8px;bottom:14px;background:rgba(16,14,13,.82);border-color:var(--dim);color:var(--ink)}.cov .pl{visibility:hidden}.open .cov .pl{visibility:visible}   /* on the cover, above the progress bar */
-.big .pl{right:12px;bottom:18px}.cov .pl:disabled,.big .pl:disabled{opacity:.55}
+.cov .pl,.big .pl{pointer-events:none;position:absolute;right:8px;bottom:14px;background:rgba(16,14,13,.82);border-color:var(--dim);color:var(--ink)}.cov .pl{visibility:hidden}.open .cov .pl{visibility:visible}   /* on the cover, above the progress bar */
+.big .pl{right:12px;bottom:18px}.cov:disabled .pl,.big:disabled .pl{opacity:.55}
 .going .cov .pl,.going .big .pl{visibility:hidden}
 .going .card:not(.saved){filter:grayscale(1);opacity:.35;transition:opacity .3s}
 .pl{flex:none;width:38px;height:38px;border:1px solid var(--edge);background:none;border-radius:50%;display:grid;place-items:center;padding:0}
@@ -75,12 +78,12 @@ h1,h2{margin:0;letter-spacing:-.02em;line-height:1.04;text-wrap:balance}
 .ph .year{width:auto;padding:max(10px,env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom));justify-content:flex-start}
 .ph .head{gap:12px;margin-bottom:10px;min-height:46px}.ph .head h1{font-size:2.5rem}
 .ph .board{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:12px}
-.ph .board .cov{cursor:pointer;max-width:none}.ph .board .cov .n{font-size:1.15rem}.ph .board .sel .cov{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.ph .board .cov{cursor:pointer;max-width:none}.ph .board .cov .n{font-size:1.15rem}.ph .board .now .cov{box-shadow:0 0 0 2px var(--hot)}.ph .board .sel .cov{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .ph .board .saved .cov::after{box-shadow:inset 0 0 0 4px var(--hot)}
-.hero .big{position:relative;width:max(170px,min(82vw,calc(100dvh - 448px)));aspect-ratio:1;margin:0 auto;background:var(--card);border:1px solid var(--edge);border-radius:var(--r);overflow:hidden}
+.hero .big{position:relative;display:block;padding:0;width:max(170px,min(82vw,calc(100dvh - 454px)));aspect-ratio:1;margin:0 auto;background:var(--card);border:1px solid var(--edge);border-radius:var(--r);overflow:hidden}
 .hero .big img{width:100%;height:100%;object-fit:contain;display:block}
-.hero.saved .big{box-shadow:0 0 0 4px var(--hot)}
-.hero .info{visibility:visible;height:104px}.hero .info b{font-size:calc(1.575rem*var(--f,1))}.hero .info span{font-size:calc(1.395rem*var(--f,1))}
+.hero.saved:not(.now) .big{box-shadow:0 0 0 4px var(--hot)}
+.hero .info{visibility:visible;height:110px}.hero .info b{font-size:calc(1.575rem*var(--f,1))}.hero .info span{font-size:calc(1.395rem*var(--f,1))}
 .hero .acts{visibility:visible}.hero.empty .info,.hero.empty .acts{visibility:hidden}
 .hero .sv{width:calc((100% - 58px)/2);padding:12px;font-size:1.15rem}.hero .pl{width:48px;height:48px}
 .foot{display:flex;gap:16px;align-items:center;justify-content:center;margin-top:14px;min-height:58px}
